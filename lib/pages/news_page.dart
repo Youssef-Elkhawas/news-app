@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:news_app/cubits/fetch_news_cubit/fetch_news_cubit.dart';
-import 'package:news_app/cubits/fetch_news_cubit/fetch_news_state.dart';
+import 'package:news_app/models/news_model.dart';
+import 'package:news_app/services/fetch_news_service.dart';
 import 'package:news_app/widgets/category_card.dart';
 import 'package:news_app/widgets/custom_loading_widget.dart';
+import 'package:news_app/widgets/error_view.dart';
 import 'package:news_app/widgets/news_card.dart';
 
 class NewsPage extends StatefulWidget {
@@ -26,7 +26,21 @@ class _NewsPageState extends State<NewsPage> {
   ];
   String currentCategory = "all";
 
-  //-----------------------------------------------//
+  final FetchNewsService newsService = FetchNewsService();
+  late Future<List<NewsModel>> newsFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    newsFuture = newsService.newsList(category: currentCategory);
+  }
+
+  void loadNews(String category) {
+    setState(() {
+      currentCategory = category;
+      newsFuture = newsService.newsList(category: category);
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -54,18 +68,13 @@ class _NewsPageState extends State<NewsPage> {
           ],
         ),
       ),
-
       backgroundColor: Color(0xFFF8FAFC),
-
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(8.0),
-
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
-
             children: [
-              //----------------category card ---------------------
               SizedBox(
                 height: 50,
                 child: ListView.builder(
@@ -74,12 +83,7 @@ class _NewsPageState extends State<NewsPage> {
                   itemBuilder: (context, index) {
                     return GestureDetector(
                       onTap: () {
-                        setState(() {
-                          currentCategory = categories[index];
-                        });
-                        BlocProvider.of<FetchNewsCubit>(
-                          context,
-                        ).fetchNews(category: currentCategory);
+                        loadNews(categories[index]);
                       },
                       child: CategoryCard(
                         categoryName: categories[index],
@@ -92,29 +96,40 @@ class _NewsPageState extends State<NewsPage> {
                 ),
               ),
               Divider(thickness: 0.65, indent: 30, endIndent: 30),
-
-              //-----------news card---------------//
               Expanded(
-                child: BlocBuilder<FetchNewsCubit, FetchNewsState>(
-                  builder: (context, state) {
-                    if (state is FetchNewsLoading) {
+                child: FutureBuilder<List<NewsModel>>(
+                  future: newsFuture,
+                  builder: (context, snapshot) {
+                    if (snapshot.connectionState == ConnectionState.waiting) {
                       return CustomLoadingWidget();
                     }
-                    if (state is FetchNewsSuccess) {
-                      return ListView.builder(
-                        itemCount: BlocProvider.of<FetchNewsCubit>(
-                          context,
-                        ).newsList.length,
-                        itemBuilder: (context, index) {
-                          return NewsCard(
-                            newsModel: BlocProvider.of<FetchNewsCubit>(
-                              context,
-                            ).newsList[index],
-                          );
-                        },
+
+                    if (snapshot.hasError) {
+                      return ErrorView(
+                        message: snapshot.error.toString(),
+                        onRetry: () => loadNews(currentCategory),
                       );
                     }
-                    return Text("Failed load news");
+
+                    final List<NewsModel> newsList = snapshot.data ?? [];
+                    if (newsList.isEmpty) {
+                      return Center(
+                        child: Text(
+                          "مفيش أخبار في القسم ده",
+                          style: TextStyle(
+                            fontSize: 16,
+                            color: Color(0xFF475569),
+                          ),
+                        ),
+                      );
+                    }
+
+                    return ListView.builder(
+                      itemCount: newsList.length,
+                      itemBuilder: (context, index) {
+                        return NewsCard(newsModel: newsList[index]);
+                      },
+                    );
                   },
                 ),
               ),

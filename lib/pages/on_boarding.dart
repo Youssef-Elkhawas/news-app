@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lottie/lottie.dart';
-import 'package:news_app/cubits/fetch_news_cubit/fetch_news_cubit.dart';
 import 'package:news_app/pages/news_page.dart';
 
 class OnBoarding extends StatelessWidget {
@@ -59,9 +57,6 @@ class OnBoarding extends StatelessWidget {
               //------navigation bUTTONS---------//
               ElevatedButton(
                 onPressed: () {
-                  BlocProvider.of<FetchNewsCubit>(
-                    context,
-                  ).fetchNews(category: "all");
                   Navigator.push(
                     context,
                     MaterialPageRoute(

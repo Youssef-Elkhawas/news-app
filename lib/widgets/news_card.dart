@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:news_app/models/news_model.dart';
-import 'package:news_app/pages/webview.dart';
+import 'package:news_app/routes/app_routes.dart';
 
 class NewsCard extends StatelessWidget {
   const NewsCard({super.key, required this.newsModel});
@@ -12,13 +12,7 @@ class NewsCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: () {
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (context) =>
-                NewsWebView(url: newsModel.url, title: newsModel.title),
-          ),
-        );
+        Navigator.pushNamed(context, AppRoutes.details, arguments: newsModel);
       },
       child: Card(
         margin: EdgeInsets.all(7.0),
@@ -29,18 +23,21 @@ class NewsCard extends StatelessWidget {
           children: [
             ClipRRect(
               borderRadius: BorderRadius.circular(12),
-              child: Image.network(
-                newsModel.imgURL,
-                headers: const {
-                  'User-Agent':
-                      'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36',
-                },
+              child: Hero(
+                tag: newsModel.url,
+                child: Image.network(
+                  newsModel.imgURL,
+                  headers: const {
+                    'User-Agent':
+                        'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36',
+                  },
 
-                errorBuilder: (context, error, stackTrace) {
-                  return Image.network(
-                    "https://ichef.bbci.co.uk/ace/standard/2048/cpsprodpb/3b89/live/60e7ae50-03dc-11f0-a387-437e2fb661fc.jpg",
-                  );
-                },
+                  errorBuilder: (context, error, stackTrace) {
+                    return Image.network(
+                      "https://ichef.bbci.co.uk/ace/standard/2048/cpsprodpb/3b89/live/60e7ae50-03dc-11f0-a387-437e2fb661fc.jpg",
+                    );
+                  },
+                ),
               ),
             ),
             SizedBox(height: 6),
@@ -63,7 +60,7 @@ class NewsCard extends StatelessWidget {
                   ),
 
                   Text(
-                    newsModel.discription,
+                    newsModel.description,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(fontSize: 14, color: Colors.black),
