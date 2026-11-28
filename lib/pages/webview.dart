@@ -18,7 +18,7 @@ class _NewsWebViewState extends State<NewsWebView> {
     if (await controller.canGoBack()) {
       await controller.goBack();
     } else {
-      if (context.mounted) {
+      if (mounted) {
         Navigator.pop(context);
       }
     }
