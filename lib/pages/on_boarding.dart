@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:lottie/lottie.dart';
-import 'package:news_app/pages/news_page.dart';
+import 'package:news_app/pages/main_shell.dart';
 
 class OnBoarding extends StatelessWidget {
   const OnBoarding({super.key});
@@ -61,7 +61,7 @@ class OnBoarding extends StatelessWidget {
                     context,
                     MaterialPageRoute(
                       builder: (context) {
-                        return NewsPage();
+                        return MainShell();
                       },
                     ),
                   );
