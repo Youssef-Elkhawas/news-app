@@ -57,7 +57,7 @@ class OnBoarding extends StatelessWidget {
               //------navigation bUTTONS---------//
               ElevatedButton(
                 onPressed: () {
-                  Navigator.push(
+                  Navigator.pushReplacement(
                     context,
                     MaterialPageRoute(
                       builder: (context) {
