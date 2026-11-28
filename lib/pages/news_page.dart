@@ -100,35 +100,45 @@ class _NewsPageState extends State<NewsPage> {
                 child: FutureBuilder<List<NewsModel>>(
                   future: newsFuture,
                   builder: (context, snapshot) {
-                    if (snapshot.connectionState == ConnectionState.waiting) {
-                      return CustomLoadingWidget();
-                    }
+                    Widget content;
 
-                    if (snapshot.hasError) {
-                      return ErrorView(
+                    if (snapshot.connectionState == ConnectionState.waiting) {
+                      content = const CustomLoadingWidget(
+                        key: ValueKey("loading"),
+                      );
+                    } else if (snapshot.hasError) {
+                      content = ErrorView(
+                        key: const ValueKey("error"),
                         message: snapshot.error.toString(),
                         onRetry: () => loadNews(currentCategory),
                       );
-                    }
-
-                    final List<NewsModel> newsList = snapshot.data ?? [];
-                    if (newsList.isEmpty) {
-                      return Center(
-                        child: Text(
-                          "مفيش أخبار في القسم ده",
-                          style: TextStyle(
-                            fontSize: 16,
-                            color: Color(0xFF475569),
+                    } else {
+                      final List<NewsModel> newsList = snapshot.data ?? [];
+                      if (newsList.isEmpty) {
+                        content = const Center(
+                          key: ValueKey("empty"),
+                          child: Text(
+                            "No news in this category",
+                            style: TextStyle(
+                              fontSize: 16,
+                              color: Color(0xFF475569),
+                            ),
                           ),
-                        ),
-                      );
+                        );
+                      } else {
+                        content = ListView.builder(
+                          key: ValueKey("list-$currentCategory"),
+                          itemCount: newsList.length,
+                          itemBuilder: (context, index) {
+                            return NewsCard(newsModel: newsList[index]);
+                          },
+                        );
+                      }
                     }
 
-                    return ListView.builder(
-                      itemCount: newsList.length,
-                      itemBuilder: (context, index) {
-                        return NewsCard(newsModel: newsList[index]);
-                      },
+                    return AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 300),
+                      child: content,
                     );
                   },
                 ),

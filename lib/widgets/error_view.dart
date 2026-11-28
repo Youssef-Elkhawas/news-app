@@ -17,7 +17,7 @@ class ErrorView extends StatelessWidget {
             Icon(Icons.wifi_off_rounded, size: 64, color: Color(0xFF64748B)),
             SizedBox(height: 12),
             Text(
-              "تعذر تحميل الأخبار",
+              "Couldn't load the news",
               style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
