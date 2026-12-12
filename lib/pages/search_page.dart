@@ -29,7 +29,7 @@ class _SearchPageState extends State<SearchPage> {
     final String query = searchController.text.trim();
     setState(() {
       lastQuery = query;
-      searchFuture = fetchNewsService.newsList(category: query);
+      searchFuture = fetchNewsService.newsList(query: query);
     });
   }
 

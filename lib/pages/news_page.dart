@@ -32,13 +32,13 @@ class _NewsPageState extends State<NewsPage> {
   @override
   void initState() {
     super.initState();
-    newsFuture = newsService.newsList(category: currentCategory);
+    newsFuture = newsService.newsList(query: currentCategory);
   }
 
   void loadNews(String category) {
     setState(() {
       currentCategory = category;
-      newsFuture = newsService.newsList(category: category);
+      newsFuture = newsService.newsList(query: category);
     });
   }
 

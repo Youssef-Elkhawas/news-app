@@ -15,14 +15,14 @@ class NewsApiException implements Exception {
 }
 
 class FetchNewsService {
-  Future<List<NewsModel>> newsList({required String category}) async {
+  Future<List<NewsModel>> newsList({required String query}) async {
     final apiKey = dotenv.env['NEWS_API_KEY'];
     if (apiKey == null || apiKey.isEmpty) {
       throw NewsApiException("NEWS_API_KEY is missing from the .env file");
     }
 
     final uri = Uri.https('newsapi.org', '/v2/everything', {
-      'q': category,
+      'q': query,
       'sortBy': 'publishedAt',
       'apiKey': apiKey,
     });
